@@ -171,6 +171,8 @@ plt.tight_layout()
 plt.savefig("res/loss_acc.png", dpi=300)
 plt.show()
 ```
+![loss_acc_curve](../assets/loss_acc_curve.png)
+
 
 ### 7：绘制混淆矩阵
 
@@ -207,6 +209,7 @@ plt.savefig("res/confusion_matrix.png", dpi=300)
 plt.show()
 ```
 混淆矩阵图中几乎95%的数据都处于其对角线的位置上，表示在测试数据集上表现良好。通过混淆矩阵也不难看出，主要的错误出在4/9或5/3或7/9这些上。我通过再次遍历测试集，筛选出预测标签和真实标签不一致的样本，把这些错分图像绘制出来，观察出错样本本身的特点。
+![confusion_matrix](../assets/confusion_matrix.png)
 
 ```
 model.eval()
@@ -239,6 +242,7 @@ plt.savefig("res/error_samples.png", dpi=300)
 plt.show()
 ```
 发现大部分是因为有相似度所以出错，这样的错误大部分无法避免。
+![noise_compare](../assets/noise_compare.png)
 
 ### 8：可视化每层效果、多通道特征图
 
@@ -276,6 +280,11 @@ plt.axis("off")
 plt.savefig("res/feat_sum.png", dpi=300)
 plt.show()
 ```
+![Conv1 Feature Maps](../assets/Conv1%20Feature%20Maps.png)
+![Pool1 Feature Maps](../assets/Pool1%20Feature%20Maps.png)
+![Conv2 Feature Maps](../assets/Conv2%20Feature%20Maps.png)
+![Pool2 Feature Maps](../assets/Pool2%20Feature%20Maps.png)
+![multi_sample_feature](../assets/multi_sample_feature.png)
 
 ### 9：添加噪声干扰 + 准确率测试
 
@@ -345,6 +354,7 @@ plt.grid(True)
 plt.savefig("res/noise_acc_curve.png", dpi=300)
 plt.show()
 ```
+![noise_compare_curve](../assets/noise_compare_curve.png)
 
 ## 三、实验结果分析
 
