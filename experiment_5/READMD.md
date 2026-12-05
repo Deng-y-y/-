@@ -284,7 +284,7 @@ plt.show()
 ![Pool1 Feature Maps](../assets/Pool1%20Feature%20Maps.png)
 ![Conv2 Feature Maps](../assets/Conv2%20Feature%20Maps.png)
 ![Pool2 Feature Maps](../assets/Pool2%20Feature%20Maps.png)
-![multi_sample_feature](../assets/multi_sample_feature.png)
+![multi_sample_feature](../assets/multi_sample_feature%20(1).png)
 
 ### 9：添加噪声干扰 + 准确率测试
 
