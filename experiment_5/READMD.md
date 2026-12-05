@@ -65,11 +65,11 @@ test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
 - 输入：28×28（MNIST 图像尺寸）
 - 第一层卷积：卷积核 5×5，padding=2；
-- 输出尺寸：28+2x2-5+1=28x28，通道数 6
-- 第一层池化：池化核 2×2，stride=2；输出尺寸：\(28/2=14\times14\)，通道数 6
-- 第二层卷积：卷积核 5×5，无填充；输出尺寸：\(14-5+1=10\times10\)，通道数 16
-- 第二层池化：池化核 2×2，stride=2；输出尺寸：\(10/2=5\times5\)，通道数 16
-- 第一层全连接：输入为 \(16\times5\times5\)，输出 120，将卷积特征映射到更高层次的语义空间
+- 输出尺寸：28+2x2-5+1=28x28，通道数为6
+- 第一层池化：池化核 2×2，stride=2；输出尺寸：28/2=14x14，通道数为6
+- 第二层卷积：卷积核 5×5，无填充；输出尺寸：14-5+1=10x10，通道数为16
+- 第二层池化：池化核 2×2，stride=2；输出尺寸：10/2=5x5，通道数为16
+- 第一层全连接：输入为16x5x5，输出 120，将卷积特征映射到更高层次的语义空间
 - 第二层全连接：输入 120，输出 84，进一步抽象特征
 - 第三层全连接：输入 84，输出 10，作为分类层，对应 MNIST 的 10 个数字类别
 
@@ -99,9 +99,10 @@ class LeNet(nn.Module):
 model = LeNet().to(device)
 ```
 
-### Cell 5：训练与测试
+### 5：训练与测试
 
-本单元格拆分为训练阶段和测试阶段两部分。训练阶段开启模型训练模式，使用交叉熵损失作为分类损失，Adam 优化器更新网络权重。每一轮训练中，分批读取训练图像与标签，送入网络前向传播得到预测结果，计算损失；随后反向传播求出梯度，调用优化器更新参数，累加全部训练样本的损失，最后求平均训练损失。测试阶段切换为评估模式，关闭梯度计算，避免参数更新；在测试集上只做前向推理，计算测试损失和预测正确样本数量，得到测试准确率。每一轮训练结束后，把训练损失、测试损失、测试准确率存入列表，供后续绘图使用。
+训练阶段开启模型训练模式，使用交叉熵损失作为分类损失，Adam 优化器更新网络权重。每一轮训练中，分批读取训练图像与标签，送入网络前向传播得到预测结果，计算损失；随后反向传播求出梯度，调用优化器更新参数，累加全部训练样本的损失，最后求平均训练损失。
+测试阶段切换为评估模式，关闭梯度计算，避免参数更新；在测试集上只做前向推理，计算测试损失和预测正确样本数量，得到测试准确率。每一轮训练结束后，把训练损失、测试损失、测试准确率存入列表，供后续绘图使用。
 
 ```
 criterion = nn.CrossEntropyLoss()
@@ -146,9 +147,9 @@ for epoch in range(epochs):
     print(f"Epoch {epoch+1:2d} | train_loss:{train_loss:.4f} | test_loss:{test_loss:.4f} | acc:{acc:.4f}")
 ```
 
-### Cell 6：损失值曲线和准确率曲线
+### 6：绘制损失值曲线和准确率曲线
 
-拿到每一轮训练记录之后，第六个单元格绘制损失曲线和准确率曲线。两张图分别展示训练、测试损失变化趋势和测试准确率随轮次的变化，用来判断模型是否收敛、有没有出现过拟合或者欠拟合，图像直接保存到 res 文件夹，作为实验结果分析依据。
+拿到每一轮训练记录之后，绘制损失曲线和准确率曲线。两张图分别展示训练、测试损失变化趋势和测试准确率随轮次的变化，用来判断模型是否收敛、有没有出现过拟合或者欠拟合，图像直接保存到 res 文件夹，作为实验结果分析依据。
 
 ```
 plt.figure(figsize=(10,4))
@@ -171,9 +172,9 @@ plt.savefig("res/loss_acc.png", dpi=300)
 plt.show()
 ```
 
-### Cell 7：混淆矩阵
+### 7：绘制混淆矩阵
 
-第七个单元格绘制混淆矩阵。混淆矩阵可以直观看到每一类数字被预测成其他类别的分布情况，能够定位模型最容易混淆的类别，不再只依靠单一的准确率数值判断模型效果，同样输出图片存入结果目录。
+混淆矩阵可以直观看到每一类数字被预测成其他类别的分布情况，能够定位模型最容易混淆的类别，不再只依靠单一的准确率数值判断模型效果，同样输出图片存入结果目录。
 
 ```
 model.eval()
@@ -205,10 +206,7 @@ plt.colorbar()
 plt.savefig("res/confusion_matrix.png", dpi=300)
 plt.show()
 ```
-
-### Cell 8：错误样本可视化
-
-在整体模型效果评估完成之后，第八个单元格进行错误样本可视化。遍历测试集，筛选出预测标签和真实标签不一致的样本，把这些错分图像绘制出来，观察出错样本本身的特点，分析模型识别失败的直观原因，为后续的实验讨论提供样本支撑。
+混淆矩阵图中几乎95%的数据都处于其对角线的位置上，表示在测试数据集上表现良好。通过混淆矩阵也不难看出，主要的错误出在4/9或5/3或7/9这些上。我通过再次遍历测试集，筛选出预测标签和真实标签不一致的样本，把这些错分图像绘制出来，观察出错样本本身的特点。
 
 ```
 model.eval()
@@ -240,13 +238,14 @@ plt.tight_layout()
 plt.savefig("res/error_samples.png", dpi=300)
 plt.show()
 ```
+发现大部分是因为有相似度所以出错，这样的错误大部分无法避免。
 
-### Cell 9 & 10：可视化每层效果、多通道特征图
+### 9：可视化每层效果、多通道特征图
 
-第九、第十个单元格用来可视化网络各层输出效果，也就是卷积提取到的特征图。第九个单元格提取单张样本经过网络中间卷积层之后的特征，展示单样本在不同通道上的响应；第十个单元格汇总多通道特征，对比原始图像和卷积之后提取出来的边缘、纹理信息，直观解释卷积核到底学习到了什么样的图像特征，帮助理解特征提取过程。
+可视化网络各层输出效果，也就是卷积提取到的特征图。先提取单张样本经过网络中间卷积层之后的特征，展示单样本在不同通道上的响应；再汇总多通道特征，对比原始图像和卷积之后提取出来的边缘、纹理信息，直观解释卷积核到底学习到了什么样的图像特征，帮助理解特征提取过程。
 
 ```
-# Cell9：单样本各通道特征图
+# 单样本各通道特征图
 model.eval()
 img, label = next(iter(test_loader))
 img = img[:1].to(device)
@@ -268,7 +267,7 @@ plt.show()
 ```
 
 ```
-# Cell10：多通道汇总特征图
+# 多通道汇总特征图
 feat_sum = feat1.squeeze().cpu().sum(dim=0)
 plt.figure(figsize=(4,4))
 plt.imshow(feat_sum, cmap="gray")
@@ -278,11 +277,17 @@ plt.savefig("res/feat_sum.png", dpi=300)
 plt.show()
 ```
 
-### Cell 11：添加椒盐噪声 + 准确率测试
+### 10：添加椒盐噪声 + 准确率测试
 
-完成基础 CNN 的效果验证与特征可视化之后，第十一个单元格开展噪声鲁棒性拓展实验。这里对测试图像添加不同强度的椒盐噪声，构建带噪声的测试样本，输入已经训练好的固定模型，在不同噪声等级下分别测试模型分类准确率，记录噪声强度和准确率之间的对应关系，用来检验卷积网络对图像扰动的抵抗能力。
+完成基础 CNN 的效果验证与特征可视化之后，为了分析噪声对卷积神经网络分类性能的影响，我对测试图像添加了高斯噪声、椒盐噪声两种干扰，其中高斯噪声服从正态分布，给图像像素叠加连续随机扰动；椒盐噪声是随机将一部分像素置为纯白或者纯黑，模拟图像上的黑白噪点。代码中封装了统一的测试函数，通过传入不同噪声函数在固定好的模型上推理，最终输出对应准确率。并同时选取 5 张测试样本，绘制干净图像、加高斯噪声图像、加椒盐噪声图像的对比图，直观展示两种噪声对图像的改变效果。
 
 ```
+# 定义两种噪声函数
+def add_gaussian_noise(img_tensor, sigma):
+    noise = torch.randn_like(img_tensor) * sigma
+    noisy = img_tensor + noise
+    return torch.clamp(noisy, 0.0, 1.0)
+
 def add_salt_pepper_noise(x, prob):
     noisy = x.clone()
     r = torch.rand_like(x)
@@ -290,13 +295,29 @@ def add_salt_pepper_noise(x, prob):
     noisy[r > 1 - prob/2] = 0.0
     return noisy
 
-noise_levels = [0, 0.05, 0.1, 0.2, 0.3, 0.4]
-noise_accs = []
+sigma_list = [0, 0.05, 0.1, 0.2, 0.3, 0.4]
+sp_prob_list = [0, 0.05, 0.1, 0.2, 0.3, 0.4]
+gauss_accs = []
+sp_accs = []
 model.eval()
 
-for p in noise_levels:
-    correct = 0
-    total = 0
+# 高斯噪声测试
+for sigma in sigma_list:
+    correct, total = 0, 0
+    with torch.no_grad():
+        for img, label in test_loader:
+            img = img.to(device)
+            img_noisy = add_gaussian_noise(img, sigma)
+            out = model(img_noisy)
+            pred = torch.argmax(out, dim=1)
+            correct += (pred == label.to(device)).sum().item()
+            total += img.size(0)
+    gauss_accs.append(correct / total)
+    print(f"gaussian sigma {sigma:.2f}, acc {gauss_accs[-1]:.4f}")
+
+# 椒盐噪声测试
+for p in sp_prob_list:
+    correct, total = 0, 0
     with torch.no_grad():
         for img, label in test_loader:
             img = img.to(device)
@@ -305,20 +326,21 @@ for p in noise_levels:
             pred = torch.argmax(out, dim=1)
             correct += (pred == label.to(device)).sum().item()
             total += img.size(0)
-    noise_accs.append(correct / total)
-    print(f"noise {p:.2f}, acc {noise_accs[-1]:.4f}")
+    sp_accs.append(correct / total)
+    print(f"salt-pepper prob {p:.2f}, acc {sp_accs[-1]:.4f}")
 ```
 
 ### Cell 12：噪声 - 准确率曲线
 
-最后第十二个单元格根据噪声实验得到的数据绘制对比曲线，横轴为噪声强度，纵轴为对应准确率，清晰呈现噪声不断增加时模型性能的衰减规律。结合这张图，我们可以分析 CNN 的抗干扰特性，对比干净图像和噪声图像下模型表现的差异，完成整个拓展实验的结果可视化与定量分析。
-
+根据上一步得到的数据绘制对比曲线，横轴为噪声强度，纵轴为对应准确率，蓝色为高斯噪声，橙色为椒盐噪声，可直观对比出两种噪声对模型性能的影响差异，观察随着噪声变强准确率下降的快慢。
 ```
 plt.figure(figsize=(6,4))
-plt.plot(noise_levels, noise_accs, marker="o")
-plt.xlabel("salt-pepper noise probability")
+plt.plot(sigma_list, gauss_accs, marker="o", label="Gaussian noise")
+plt.plot(sp_prob_list, sp_accs, marker="s", label="Salt & Pepper noise")
+plt.xlabel("noise intensity")
 plt.ylabel("test accuracy")
-plt.title("Noise Robustness")
+plt.title("Noise Robustness Comparison")
+plt.legend()
 plt.grid(True)
 plt.savefig("res/noise_acc_curve.png", dpi=300)
 plt.show()
