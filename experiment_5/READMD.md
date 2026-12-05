@@ -242,7 +242,7 @@ plt.savefig("res/error_samples.png", dpi=300)
 plt.show()
 ```
 发现大部分是因为有相似度所以出错，这样的错误大部分无法避免。
-![noise_compare](../assets/noise_compare.png)
+![multi_sample_feature](../assets/multi_sample_feature.png)
 
 ### 8：可视化每层效果、多通道特征图
 
@@ -284,7 +284,6 @@ plt.show()
 ![Pool1 Feature Maps](../assets/Pool1%20Feature%20Maps.png)
 ![Conv2 Feature Maps](../assets/Conv2%20Feature%20Maps.png)
 ![Pool2 Feature Maps](../assets/Pool2%20Feature%20Maps.png)
-![multi_sample_feature](../assets/multi_sample_feature.png)
 
 ### 9：添加噪声干扰 + 准确率测试
 
@@ -338,6 +337,7 @@ for p in sp_prob_list:
     sp_accs.append(correct / total)
     print(f"salt-pepper prob {p:.2f}, acc {sp_accs[-1]:.4f}")
 ```
+![noise_compare](../assets/noise_compare.png)
 
 ### 10：噪声 - 准确率曲线
 
