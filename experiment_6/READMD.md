@@ -1,17 +1,23 @@
 # 实验六 基于 Inception‑v3 的 Fashion‑MNIST 图像分类迁移学习实验
 
 ## 一、实验目的
-本次实验在基于Inception-v3官方网络架构及官方权重，通过训练Fashion-MNIST数据集去做分类模型，旨在通过这次实验理解Inception网络的构建和结构等知识。并且这次是直接调用官方的Inceptionv3权重，所以这更是一次迁移学习的实验，帮助我从这次迁移学习的实验中理解迁移学习的理论知识。
+本次实验基于 Inception-v3 官方架构与预训练权重，在 Fashion-MNIST 数据集上完成图像分类任务，旨在理解 Inception 网络的结构与迁移学习的基本原理，并通过实际训练加深对迁移学习相关理论的认识，进一步理解迁移学习的理论知识及其在图像分类任务中的应用。
 
+## 二、实验内容
+1. 导入相关库，设置随机种子与计算设备。
+```python
+import random
+import numpy as np
+import torch
 
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
-## 二、
-1. 理解迁移学习的基本思想，掌握利用预训练模型完成新分类任务的方法。
-2. 掌握 Inception‑v3 网络的基本结构，能够针对 Fashion‑MNIST 十分类任务修改输入尺寸与最后的全连接层。
-3. 完成全量微调实验，观察训练过程中测试损失与准确率的变化。
-4. 在基础实验之上，完成特征提取模式（仅训练分类头）对比实验，分析两种迁移学习用法在收敛速度、训练耗时与分类效果上的差异。
-5. 学会使用 matplotlib 绘制损失、准确率曲线，并将实验结果保存到 res 文件夹。
-
+set_seed(42)
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 ## 三、实验环境
 - 操作系统：【Windows / Linux，按实际填写】
 - Python：【版本】
