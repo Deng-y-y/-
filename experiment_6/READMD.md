@@ -180,6 +180,8 @@ plt.tight_layout()
 plt.savefig("res/basic_loss_acc.png", dpi=300, bbox_inches="tight")
 plt.show()
 ```
+![全量微调损失与准确率曲线](../assets/basic_loss_acc.png)
+
 ### 7. 延伸实验
 
 固定随机种子后重新加载官方 Inception-v3，并固定主干参数，只替换并训练新的 10 类分类头。数据、学习率和训练轮数继续沿用基础实验，以便比较全量微调和特征提取模式。
@@ -262,7 +264,7 @@ epoch  8 | loss=1.8088, acc=0.6200 | time 39.50s
 epoch  9 | loss=1.7663, acc=0.6000 | time 39.12s
 epoch 10 | loss=1.7293, acc=0.5700 | time 40.27s
 ```
-
+![全量微调与特征提取模式对比](../assets/compare_full_vs_feature.png)
 
 ## 三、实验结果分析
 ### 1. 通过 summary 查看模型结构
