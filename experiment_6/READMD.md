@@ -1,4 +1,5 @@
 # 实验六 基于 Inception‑v3 的 Fashion‑MNIST 图像分类迁移学习实验
+人工智能241 202410315030 邓青阳
 
 ## 一、实验目的
 本次实验基于 Inception-v3 官方架构与预训练权重，在 Fashion-MNIST 数据集上完成图像分类任务，旨在理解 Inception 网络的结构与迁移学习的基本原理，并通过实际训练加深对迁移学习相关理论的认识，进一步理解迁移学习的理论知识及其在图像分类任务中的应用。
@@ -29,17 +30,18 @@ import matplotlib.pyplot as plt
 import time
 ```
 ### 2.设置超参数和设备
+
+- batch_size = 16:设置批量大小参数，每次训练时同时处理16个样本
+- device = torch.device('cuda' if torch.cuda.is_available() else 'cpu'):有GPU → 选择GPU加速，无GPU → 选择CPU计算
 ```
 batch_size = 16
 # 优先cuda，没有则cpu
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 print(f"使用设备：{device}")
 ```
-- batch_size = 16:设置批量大小参数，每次训练时同时处理16个样本
-- device = torch.device('cuda' if torch.cuda.is_available() else 'cpu'):有GPU → 选择GPU加速，无GPU → 选择CPU计算
 
 ### 3.数据加载
-Inception‑v3 官方模型要求输入图像尺寸为\(299\times299\)，且为三通道图像。但 Fashion‑MNIST 原始样本是\(28\times28\)的单通道灰度图，二者格式不匹配。因此借助`transforms.Compose`组合一系列预处理操作：把图像缩放至 299×299，再将单通道灰度图复制扩展为三通道，最后转为张量，完成数据格式适配，满足模型输入要求。
+- Inception‑v3 官方模型要求输入图像尺寸为\(299\times299\)，且为三通道图像。但 Fashion‑MNIST 原始样本是\(28\times28\)的单通道灰度图，二者格式不匹配。因此借助`transforms.Compose`组合一系列预处理操作：把图像缩放至 299×299，再将单通道灰度图复制扩展为三通道，最后转为张量，完成数据格式适配，满足模型输入要求。
 
 ```
 transform = transforms.Compose([
@@ -49,15 +51,12 @@ transform = transforms.Compose([
     transforms.Normalize(mean, std)
 ])
 ```
-
-加载 Fashion‑MNIST 原始数据集，加载过程自动绑定上面定义好的预处理流水线，分别得到完整的训练集与测试集对象。
-
+- 加载 Fashion‑MNIST 原始数据集，加载过程自动绑定上面定义好的预处理流水线，分别得到完整的训练集与测试集对象。
 ```
 train_full = datasets.FashionMNIST('data', train=True, download=True, transform=transform)
 test_full = datasets.FashionMNIST('data', train=False, download=True, transform=transform)
 ```
-
-完整数据集样本数量较大，全部参与训练会带来较高的时间开销。为降低训练成本，本实验从完整训练、测试集合中各抽取十分之一的样本参与实验。设置随机种子固定抽样索引，保证后续两组对比实验能够复用完全相同的一批样本，排除数据差异对对比结果带来的干扰。再通过`Subset`按索引切分子集，最后封装进`DataLoader`，设置批次大小，训练集开启打乱，测试集关闭打乱。
+- 完整数据集样本数量较大，全部参与训练会带来较高的时间开销。为降低训练成本，本实验从完整训练、测试集合中各抽取十分之一的样本参与实验。设置随机种子固定抽样索引，保证后续两组对比实验能够复用完全相同的一批样本，排除数据差异对对比结果带来的干扰。再通过`Subset`按索引切分子集，最后封装进`DataLoader`，设置批次大小，训练集开启打乱，测试集关闭打乱。
 
 ```
 n = 10
@@ -69,7 +68,7 @@ train_loader = DataLoader(Subset(train_full, train_idx), batch_size=batch_size, 
 test_loader = DataLoader(Subset(test_full, test_idx), batch_size=batch_size, shuffle=False, drop_last=True)
 ```
 
-打印输出子集样本数量，确认抽样后的数据集规模。
+- 打印输出子集样本数量，确认抽样后的数据集规模。
 
 ```
 print(f"训练集样本数:{len(train_set)}，测试集样本数:{len(test_set)}")
@@ -79,7 +78,6 @@ print(f"训练集样本数:{len(train_set)}，测试集样本数:{len(test_set)}
 加载带默认预训练权重的 Inception-v3，将原来的 1000 类全连接层替换为 10 类输出。基础实验采用全量微调，因此优化器传入 `model.parameters()`，所有参数都参与更新；学习率为 `1e-4`，共训练 10 轮。
 
 ```
-# %% Cell 3 构建模型：加载预训练Inception-v3，替换最后全连接层
 model = models.inception_v3(weights=models.Inception_V3_Weights.DEFAULT)
 
 # 将imagenet1000分类头替换为FashionMNIST 10类
@@ -91,7 +89,7 @@ model = model.to(device)
 optimizer = optim.Adam(model.parameters(), lr=1e-4)
 epochs = 10
 ```
-### 5. 训练测试
+### 5. 训练与测试
 
 完成 10 轮全量微调和测试。训练时清空梯度、前向传播、计算主输出损失并反向更新；测试时关闭梯度计算，统计平均 Test Loss 和 Test Accuracy，同时记录每轮耗时。
 
@@ -151,6 +149,7 @@ epoch  8 | loss=0.6374, acc=0.7600 | 耗时 100.69s
 epoch  9 | loss=0.6757, acc=0.7800 | 耗时 95.05s
 epoch 10 | loss=0.6445, acc=0.7800 | 耗时 95.92s
 ```
+
 ### 6. 可视化结果
 
 将 `losses` 和 `accs` 绘制成左右两张图。红色圆点表示 Test Loss，绿色圆点表示 Test Accuracy；图片在 `plt.show()` 前保存到 `res` 文件夹。
@@ -181,6 +180,7 @@ plt.savefig("res/basic_loss_acc.png", dpi=300, bbox_inches="tight")
 plt.show()
 ```
 ![全量微调损失与准确率曲线](../assets/basic_loss_acc.png)
+通过这张图可以发现：这里的曲线具有较大波动，这是正常现象，因为在一开始随机选择10%的数据去训练和测试，不会完美的学习训练所有的数据。随着训练次数的增多图像才会逐渐收敛。
 
 ### 7. 延伸实验
 
